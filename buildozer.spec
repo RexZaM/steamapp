@@ -8,8 +8,9 @@ version = 0.1
 requirements = python3,kivy==2.3.0,requests,urllib3,chardet,idna,certifi,brotli
 orientation = portrait
 android.permissions = INTERNET
-android.archs = arm64-v8a
 android.api = 33
+android.minapi = 24
+android.archs = arm64-v8a
 android.accept_sdk_license = True
 
 [buildozer]
