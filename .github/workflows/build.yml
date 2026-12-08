@@ -35,10 +35,25 @@ jobs:
           SM=$SDK/cmdline-tools/latest/bin/sdkmanager
           yes | $SM --sdk_root=$SDK --licenses > /dev/null || true
           $SM --sdk_root=$SDK "platforms;android-33" "build-tools;33.0.2" "platform-tools"
-          ls $SDK/build-tools $SDK/platforms $SDK/tools/bin
 
       - name: Build APK
-        run: buildozer -v android debug
+        run: |
+          set -o pipefail
+          buildozer -v android debug 2>&1 | tee build.log
+
+      - name: Show the error (only if build failed)
+        if: failure()
+        run: |
+          echo "=========== ERRORS ==========="
+          grep -n -i -E "error|failed|traceback|not found|no such" build.log | grep -v -i "compiling" | tail -n 40
+          echo "=========== LAST 40 LINES ==========="
+          tail -n 40 build.log
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: build.log
 
       - uses: actions/upload-artifact@v4
         with:
