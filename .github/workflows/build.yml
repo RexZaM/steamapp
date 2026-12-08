@@ -28,11 +28,14 @@ jobs:
       - name: Pre-install Android SDK parts
         run: |
           SDK=$HOME/.buildozer/android/platform/android-sdk
-          mkdir -p $SDK
-          SM=$(ls $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager | head -n1)
+          mkdir -p $SDK/cmdline-tools
+          SRC=$(dirname $(dirname $(ls $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager | head -n1)))
+          cp -r $SRC $SDK/cmdline-tools/latest
+          cp -r $SRC $SDK/tools
+          SM=$SDK/cmdline-tools/latest/bin/sdkmanager
           yes | $SM --sdk_root=$SDK --licenses > /dev/null || true
           $SM --sdk_root=$SDK "platforms;android-33" "build-tools;33.0.2" "platform-tools"
-          ls $SDK/build-tools $SDK/platforms
+          ls $SDK/build-tools $SDK/platforms $SDK/tools/bin
 
       - name: Build APK
         run: buildozer -v android debug
